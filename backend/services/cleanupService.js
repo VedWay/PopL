@@ -31,66 +31,84 @@ class CleanupService {
   /**
    * Check for groups that are about to expire or have expired
    */
-  static async checkExpiringGroups(io) {
-    try {
-      const now = new Date();
-      const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60 * 1000);
+  /**
+ * Check for groups that are about to expire or have expired
+ */
+static async checkExpiringGroups(io) {
+  try {
+    const now = new Date();
+    const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60 * 1000);
 
-      // Find groups expiring in next 5 minutes (warning)
-      const expiringGroups = await Group.find({
-        status: 'active',
-        expiresAt: {
-          $gte: now,
-          $lte: fiveMinutesFromNow
-        },
-        warningNotificationSent: false
-      }).populate('members.userId', 'name');
+    // Find groups expiring in next 5 minutes (warning)
+    const expiringGroups = await Group.find({
+      status: 'active',
+      expiresAt: {
+        $gte: now,
+        $lte: fiveMinutesFromNow
+      },
+      warningNotificationSent: false
+    }).populate('members.userId', 'name');
 
-      // Send warning notifications
-      for (const group of expiringGroups) {
-        const timeRemaining = Math.ceil((group.expiresAt - now) / 1000 / 60);
-        
-        if (io) {
-          io.to(group._id.toString()).emit('group_expiring', {
-            groupId: group._id,
-            groupName: group.name,
-            timeRemaining,
-            message: `This group will expire in ${timeRemaining} minute(s)`
-          });
-        }
-
-        await group.markWarningSent();
-        console.log(`Warning sent for group ${group.name} (expires in ${timeRemaining} min)`);
+    // Send warning notifications
+    for (const group of expiringGroups) {
+      const timeRemaining = Math.ceil((group.expiresAt - now) / 1000 / 60);
+      
+      if (io) {
+        io.to(group._id.toString()).emit('group_expiring', {
+          groupId: group._id,
+          groupName: group.name,
+          timeRemaining,
+          message: `This group will expire in ${timeRemaining} minute(s)`
+        });
       }
 
-      // Find and expire groups that have passed expiry time
-      const expiredGroups = await Group.find({
-        status: 'active',
-        expiresAt: { $lte: now }
-      }).populate('members.userId', 'name');
-
-      for (const group of expiredGroups) {
-        await group.expire();
-        
-        if (io) {
-          io.to(group._id.toString()).emit('group_expired', {
-            groupId: group._id,
-            groupName: group.name,
-            message: 'This group has expired and will be archived'
-          });
-        }
-
-        console.log(`Group ${group.name} has expired`);
-      }
-
-      if (expiringGroups.length > 0 || expiredGroups.length > 0) {
-        console.log(`Processed ${expiringGroups.length} expiring and ${expiredGroups.length} expired groups`);
-      }
-
-    } catch (error) {
-      console.error('Error checking expiring groups:', error);
+      await group.markWarningSent();
+      console.log(`Warning sent for group ${group.name} (expires in ${timeRemaining} min)`);
     }
+
+    // Find and expire groups that have passed expiry time
+    const expiredGroups = await Group.find({
+      status: 'active',
+      expiresAt: { $lte: now }
+    }).populate('members.userId', 'name');
+
+    for (const group of expiredGroups) {
+      // Mark all active members as left
+      await group.expire();
+      
+      if (io) {
+        // Emit to all users in the room
+        io.to(group._id.toString()).emit('group_expired', {
+          groupId: group._id,
+          groupName: group.name,
+          message: 'This group has expired and will be archived'
+        });
+
+        // FORCE DISCONNECT all users from the room
+        const sockets = await io.in(group._id.toString()).fetchSockets();
+        for (const socket of sockets) {
+          socket.leave(group._id.toString());
+          
+          // Notify individual user
+          socket.emit('force_leave_group', {
+            groupId: group._id,
+            groupName: group.name,
+            reason: 'Group expired'
+          });
+        }
+      }
+
+      console.log(`Group ${group.name} has expired and users were removed`);
+    }
+
+    if (expiringGroups.length > 0 || expiredGroups.length > 0) {
+      console.log(`Processed ${expiringGroups.length} expiring and ${expiredGroups.length} expired groups`);
+    }
+
+  } catch (error) {
+    console.error('Error checking expiring groups:', error);
   }
+}
 
   /**
    * Cleanup expired intents, groups, and messages

@@ -103,3 +103,35 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+.card {
+  @apply bg-white/80 backdrop-blur-lg shadow-xl rounded-2xl p-6 border border-gray-100;
+}
+
+.btn-primary {
+  @apply bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-5 py-2 rounded-xl font-semibold hover:scale-105 transition-all shadow-lg;
+}
+
+.input {
+  @apply w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-400 focus:outline-none bg-white/90;
+}
+
+.badge {
+  @apply px-3 py-1 text-xs rounded-full font-semibold;
+}
+
+.badge-primary {
+  @apply bg-indigo-100 text-indigo-600;
+}
+
+.badge-success {
+  @apply bg-green-100 text-green-600;
+}
+
+.badge-warning {
+  @apply bg-yellow-100 text-yellow-600;
+}
+
+.badge-danger {
+  @apply bg-red-100 text-red-600;
+}

@@ -36,10 +36,15 @@ const initializeSocket = (io) => {
     }
   });
 
+
   io.on('connection', (socket) => {
     const userId = socket.userId;
     console.log(`User connected: ${userId} (${socket.id})`);
 
+    socket.on("call_user", data => socket.to(data.room).emit("call_user", data));
+socket.on("answer_call", data => socket.to(data.room).emit("answer_call", data));
+socket.on("ice_candidate", data => socket.to(data.room).emit("ice_candidate", data));
+socket.on("end_call", data => socket.to(data.room).emit("end_call"));
     // Track user connection
     if (!userSockets.has(userId)) {
       userSockets.set(userId, new Set());

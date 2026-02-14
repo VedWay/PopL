@@ -42,6 +42,12 @@ const intentSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Group'
   },
+  location: {
+    latitude: Number,
+    longitude: Number
+},
+locationName: String,
+
   expiresAt: {
     type: Date,
     default: function() {
