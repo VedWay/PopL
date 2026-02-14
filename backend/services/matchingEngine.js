@@ -120,7 +120,7 @@ class MatchingEngine {
    */
   static async createMatchedGroup(sourceIntent, matches, io) {
   try {
-    const groupName = NLPService.generateGroupName(
+    const groupName = await NLPService.generateGroupName(
       sourceIntent.extractedTags,
       sourceIntent.category
     );

@@ -1,4 +1,5 @@
 const natural = require('natural');
+const GeminiNLPService = require('./geminiNLPService');
 
 // Initialize tokenizer and stemmer
 const tokenizer = new natural.WordTokenizer();
@@ -38,10 +39,30 @@ const numberWords = {
 class NLPService {
   /**
    * Extract structured data from raw intent text
+   * Uses Gemini API if available, otherwise falls back to Natural library
    * @param {string} rawIntent - Raw user input
-   * @returns {Object} - Extracted tags, category, urgency, group size
+   * @returns {Promise<Object>} - Extracted tags, category, urgency, group size
    */
-  static extractIntent(rawIntent) {
+  static async extractIntent(rawIntent) {
+    // Try Gemini first if enabled
+    if (GeminiNLPService.isEnabled()) {
+      try {
+        const result = await GeminiNLPService.extractIntent(rawIntent);
+        console.log('Intent extracted using Gemini AI');
+        return result;
+      } catch (error) {
+        console.warn('Gemini extraction failed, falling back to Natural:', error.message);
+      }
+    }
+
+    // Fallback to Natural library
+    return this.extractIntentNatural(rawIntent);
+  }
+
+  /**
+   * Natural library-based intent extraction (fallback)
+   */
+  static extractIntentNatural(rawIntent) {
     const lowerIntent = rawIntent.toLowerCase();
     
     // Tokenize
@@ -166,8 +187,28 @@ class NLPService {
 
   /**
    * Get suggested tags based on input
+   * Uses Gemini if available, otherwise uses Natural keyword matching
    */
-  static getSuggestedTags(partialInput) {
+  static async getSuggestedTags(partialInput) {
+    // Try Gemini first if enabled
+    if (GeminiNLPService.isEnabled()) {
+      try {
+        const suggestions = await GeminiNLPService.getSuggestedTags(partialInput);
+        console.log('Tag suggestions from Gemini AI');
+        return suggestions;
+      } catch (error) {
+        console.warn('Gemini suggestions failed, falling back to Natural:', error.message);
+      }
+    }
+
+    // Fallback to Natural library
+    return this.getSuggestedTagsNatural(partialInput);
+  }
+
+  /**
+   * Natural library-based tag suggestions
+   */
+  static getSuggestedTagsNatural(partialInput) {
     const lowerInput = partialInput.toLowerCase();
     const suggestions = new Set();
     
@@ -185,8 +226,28 @@ class NLPService {
 
   /**
    * Generate group name from tags
+   * Uses Gemini if available, otherwise uses Natural-based naming
    */
-  static generateGroupName(tags, category) {
+  static async generateGroupName(tags, category) {
+    // Try Gemini first if enabled
+    if (GeminiNLPService.isEnabled()) {
+      try {
+        const name = await GeminiNLPService.generateGroupName(tags, category);
+        console.log('Group name generated using Gemini AI');
+        return name;
+      } catch (error) {
+        console.warn('Gemini group name failed, falling back to Natural:', error.message);
+      }
+    }
+
+    // Fallback to Natural library
+    return this.generateGroupNameNatural(tags, category);
+  }
+
+  /**
+   * Natural library-based group name generation
+   */
+  static generateGroupNameNatural(tags, category) {
     const categoryNames = {
       gaming: 'Gaming Squad',
       development: 'Dev Team',

@@ -40,7 +40,7 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
           <div className="space-y-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-black uppercase tracking-widest">
-              <Radio className="w-3 h-3 animate-pulse" /> Live Now: 1,240 Intents Broadcasting
+              <Radio className="w-3 h-3 animate-pulse" /> Live Now: 20 Intents Broadcasting
             </div>
             <h1 className="text-6xl md:text-7xl font-black text-slate-900 tracking-tight leading-[0.9]">
               Connect by <span className="text-indigo-600">Intent</span>, not by profiles.
@@ -56,7 +56,7 @@ const LandingPage = () => {
                 {[1, 2, 3, 4].map((i) => (
                   <img key={i} className="w-10 h-10 rounded-full border-4 border-white shadow-sm" src={`https://i.pravatar.cc/100?img=${i+10}`} alt="user" />
                 ))}
-                <span className="pl-6 text-sm font-bold text-slate-400 uppercase tracking-tighter">+5k joined today</span>
+                <span className="pl-6 text-sm font-bold text-slate-400 uppercase tracking-tighter">+10 joined today</span>
               </div>
             </div>
           </div>
@@ -64,7 +64,7 @@ const LandingPage = () => {
           <div className="relative">
             <div className="absolute -inset-4 bg-indigo-100/50 rounded-[40px] blur-3xl -z-10 animate-pulse"></div>
             <img 
-              src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&q=80&w=1000" 
+              src="https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=1548&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" 
               alt="Community matching" 
               className="rounded-[32px] shadow-2xl border border-slate-100 transform rotate-2 hover:rotate-0 transition-transform duration-700"
             />

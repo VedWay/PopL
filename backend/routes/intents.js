@@ -30,8 +30,8 @@ router.post('/', protect, intentLimiter, async (req, res) => {
       });
     }
 
-    // Extract intent data using NLP
-    const extracted = NLPService.extractIntent(rawIntent);
+    // Extract intent data using NLP (now async with Gemini support)
+    const extracted = await NLPService.extractIntent(rawIntent);
 
     // Calculate expiry time
     const expiryDuration = expiryMinutes || 60; // Default 1 hour
@@ -217,7 +217,7 @@ router.get('/suggestions', protect, async (req, res) => {
       });
     }
 
-    const suggestions = NLPService.getSuggestedTags(input);
+    const suggestions = await NLPService.getSuggestedTags(input);
 
     res.json({
       success: true,
