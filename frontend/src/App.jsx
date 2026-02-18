@@ -54,7 +54,7 @@ const Navigation = () => {
             
             {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-1">
-              <Link to="/" className="flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-all font-semibold">
+              <Link to="/home" className="flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-all font-semibold">
                 <Home size={18} /> <span>Home</span>
               </Link>
               <Link to="/trending" className="flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-all font-semibold">
@@ -110,7 +110,7 @@ const LoginPage = () => {
     setLoading(true);
     const success = isLogin ? await login(email, password) : await register(name, email, password);
     setLoading(false);
-    if (success) navigate('/');
+    if (success) navigate('/home');
   };
 
   return (
@@ -303,7 +303,7 @@ const HomePage = () => {
           <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">
             Find your <span className="text-indigo-600">tribe.</span>
           </h1>
-          <p className="text-slate-500 mt-2 text-lg">AI-powered matchmaking for instant communities.</p>
+          <p className="text-slate-500 mt-2 text-lg">NLP - powered matchmaking for instant communities.</p>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -1000,9 +1000,10 @@ function App() {
         <SocketProvider>
           <Toaster position="top-right" />
           <Routes>
-            <Route path="/app" element={<LandingPage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/home" element={<ProtectedRoute><Navigation /><HomePage /></ProtectedRoute>} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/" element={<ProtectedRoute><Navigation /><HomePage /></ProtectedRoute>} />
+            <Route path="/app" element={<LandingPage />} />
             <Route path="/group/:id" element={<ProtectedRoute><Navigation /><GroupChatPage /></ProtectedRoute>} />
             <Route path="/trending" element={<ProtectedRoute><Navigation /><TrendingPage /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute><Navigation /><AdminPage /></ProtectedRoute>} />

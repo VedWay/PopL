@@ -19,11 +19,6 @@ const LandingPage = () => {
             <span className="text-2xl font-black tracking-tighter text-slate-900">POPL</span>
           </div>
 
-          <div className="hidden md:flex items-center gap-8 text-sm font-bold uppercase tracking-widest text-slate-500">
-            <a href="#how-it-works" className="hover:text-indigo-600 transition-colors">How it works</a>
-            <a href="#features" className="hover:text-indigo-600 transition-colors">Features</a>
-          </div>
-
           <div className="flex items-center gap-4">
             <Link to="/login" className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">
               SIGN IN
@@ -46,7 +41,7 @@ const LandingPage = () => {
               Connect by <span className="text-indigo-600">Intent</span>, not by profiles.
             </h1>
             <p className="text-xl text-slate-500 max-w-lg leading-relaxed">
-              PopL uses AI to match your current needs with the right people in real-time. Join a group, chat, and solve tasks. When the mission is over, the community disappears.
+              PopL uses NLP to match your current needs with the right people in real-time. Join a group, chat, and solve tasks. When the mission is over, the community disappears.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link to="/login" className="px-8 py-4 bg-indigo-600 text-white font-black rounded-2xl shadow-2xl shadow-indigo-200 hover:bg-indigo-700 transition-all flex items-center justify-center gap-2 group">
