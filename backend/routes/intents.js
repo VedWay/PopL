@@ -31,7 +31,25 @@ router.post('/', protect, intentLimiter, async (req, res) => {
     }
 
     // Extract intent data using NLP (now async with Gemini support)
-    const extracted = await NLPService.extractIntent(rawIntent);
+    let extracted;
+    try {
+      extracted = await NLPService.extractIntent(rawIntent);
+    } catch (nlpError) {
+      console.warn('NLP extraction failed, using fallback:', nlpError.message);
+      extracted = null;
+    }
+
+    // If extraction failed or returned empty tags, use fallback
+    if (!extracted || !extracted.extractedTags || extracted.extractedTags.length === 0) {
+      const words = rawIntent.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+      const validWords = words.filter(w => w.length >= 3);
+      extracted = {
+        extractedTags: validWords.length > 0 ? validWords.slice(0, 10) : [rawIntent.toLowerCase().trim()],
+        category: 'other',
+        urgency: 'medium',
+        desiredGroupSize: 5
+      };
+    }
 
     // Calculate expiry time
     const expiryDuration = expiryMinutes || 60; // Default 1 hour

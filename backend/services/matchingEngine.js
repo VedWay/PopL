@@ -6,7 +6,7 @@ const NLPService = require('./nlpService');
 class MatchingEngine {
   /**
    * Main matching function
-   * Finds compatible users and creates groups
+   * Finds compatible users and creates groups, or adds to existing groups
    */
   static async findMatches(intentId, io) {
     try {
@@ -16,7 +16,14 @@ class MatchingEngine {
         return null;
       }
 
-      // Find potential matches
+      // First: Check if there's an existing active group that matches
+      const existingGroup = await this.findMatchingGroup(intent);
+      if (existingGroup) {
+        // Add user to existing group
+        return await this.addToExistingGroup(intent, existingGroup, io);
+      }
+
+      // Second: Find other potential intent matches
       const potentialMatches = await this.findPotentialMatches(intent);
       
       if (potentialMatches.length === 0) {
@@ -47,6 +54,94 @@ class MatchingEngine {
     } catch (error) {
       console.error('Matching error:', error);
       throw error;
+    }
+  }
+
+  /**
+   * Find an existing active group that matches the intent
+   */
+  static async findMatchingGroup(intent) {
+    try {
+      // Find active groups with similar tags that aren't full
+      const matchingGroups = await Group.find({
+        status: 'active',
+        expiresAt: { $gt: new Date() },
+        tags: { $in: intent.extractedTags },
+        'members.userId': { $ne: intent.userId._id }, // User not already in group
+        $expr: { $lt: [{ $size: '$members' }, '$maxMembers'] } // Not full
+      })
+      .populate('members.userId', 'name isOnline')
+      .sort({ createdAt: -1 }) // Most recently created first
+      .limit(5);
+
+      if (matchingGroups.length === 0) return null;
+
+      // Score groups by tag overlap
+      let bestGroup = null;
+      let bestScore = 0;
+
+      for (const group of matchingGroups) {
+        const groupTags = new Set(group.tags);
+        const intentTags = new Set(intent.extractedTags);
+        const intersection = [...intentTags].filter(tag => groupTags.has(tag));
+        const score = intersection.length / Math.max(groupTags.size, intentTags.size);
+
+        if (score > bestScore && score >= 0.3) { // At least 30% tag overlap
+          bestScore = score;
+          bestGroup = group;
+        }
+      }
+
+      return bestGroup;
+
+    } catch (error) {
+      console.error('Error finding matching group:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Add user to an existing group
+   */
+  static async addToExistingGroup(intent, group, io) {
+    try {
+      // Add member to group
+      await group.addMember(intent.userId._id);
+      
+      // Mark intent as matched
+      await intent.markAsMatched(group._id);
+
+      // Populate for notification
+      await group.populate('creator', 'name avatar');
+      await group.populate('members.userId', 'name avatar isOnline');
+
+      // Notify the new member
+      if (io) {
+        io.to(intent.userId._id.toString()).emit('match_found', {
+          group: group,
+          message: `You've joined "${group.name}"!`,
+          joinedExisting: true
+        });
+
+        // Notify existing members
+        for (const member of group.members) {
+          if (member.userId._id.toString() !== intent.userId._id.toString()) {
+            io.to(member.userId._id.toString()).emit('user_joined', {
+              groupId: group._id,
+              userId: intent.userId._id,
+              userName: intent.userId.name,
+              message: `${intent.userId.name} joined the group!`
+            });
+          }
+        }
+      }
+
+      console.log(`User ${intent.userId.name} joined existing group: ${group.name}`);
+      return group;
+
+    } catch (error) {
+      console.error('Error adding to existing group:', error);
+      return null;
     }
   }
 
